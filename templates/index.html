@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Direct Link</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b30;
+      --panel-2: #1a2440;
+      --line: #2b3757;
+      --text: #e7ecf7;
+      --muted: #9aa8c7;
+      --accent: #6ea8fe;
+      --accent-2: #34d399;
+      --danger: #fb7185;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(1100px 500px at 80% -10%, #1b2a4d 0%, transparent 60%), var(--bg);
+      color: var(--text);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 36px 0 64px; }
+    header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    h1 { font-size: 24px; margin: 0; letter-spacing: -.02em; }
+    .badge {
+      font-size: 12px; color: var(--accent); background: rgba(110,168,254,.12);
+      border: 1px solid rgba(110,168,254,.35); padding: 2px 9px; border-radius: 999px;
+    }
+    .sub { color: var(--muted); margin: 6px 0 0; font-size: 14px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,.22); margin-bottom: 22px;
+    }
+    label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 7px; color: #cbd6ef; }
+    input, select {
+      width: 100%; padding: 11px 12px; color: var(--text); background: var(--panel-2);
+      border: 1px solid var(--line); border-radius: 8px; font: inherit; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(110,168,254,.15); }
+    .row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .field { min-width: 0; }
+    details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+    summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 13px; }
+    .advanced { margin-top: 16px; }
+    .actions { display: flex; gap: 10px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
+    button {
+      cursor: pointer; font: inherit; font-weight: 600; border-radius: 8px;
+      padding: 10px 16px; border: 1px solid transparent; transition: filter .15s, background .15s;
+    }
+    button:hover { filter: brightness(1.15); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .primary { background: var(--accent); color: #081527; }
+    .ghost { background: var(--panel-2); color: var(--text); border-color: var(--line); }
+    .tiny { padding: 5px 10px; font-size: 12px; }
+    .error {
+      margin-top: 16px; padding: 12px 14px; border-radius: 8px; color: #ffe4e9;
+      background: rgba(251,113,133,.12); border: 1px solid rgba(251,113,133,.45);
+    }
+    [hidden] { display: none !important; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .bar h2 { font-size: 17px; margin: 0; }
+    .note { color: var(--muted); font-size: 12px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { background: var(--panel-2); color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    td.name { min-width: 190px; font-weight: 600; }
+    td.link { max-width: 340px; }
+    td.link a { color: var(--accent); text-decoration: none; word-break: break-all; }
+    td.link a:hover { text-decoration: underline; }
+    td.num { color: var(--muted); white-space: nowrap; }
+    td.act { white-space: nowrap; }
+    td.act button + button { margin-left: 6px; }
+    .empty { padding: 28px; text-align: center; color: var(--muted); }
+    .spin {
+      width: 15px; height: 15px; border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #081527; border-radius: 50%; display: inline-block;
+      animation: spin .7s linear infinite; vertical-align: -3px; margin-right: 7px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 28px; }
+    @media (max-width: 760px) {
+      .row { grid-template-columns: 1fr 1fr; }
+      .wrap { width: min(100% - 20px, 1120px); padding-top: 22px; }
+      .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Direct Link</h1>
+    <span class="badge">v{{ version }}</span>
+  </header>
+  <p class="sub">Paste a shortsync or index link to extract direct stream and download URLs.</p>
+
+  <section class="card">
+    <form id="resolve-form" autocomplete="off">
+      <div class="field">
+        <label for="url">Link to resolve</label>
+        <input id="url" name="url" type="text" inputmode="url" required
+               placeholder="https://examole.com/....">
+      </div>
+
+      <details>
+        <summary>Advanced options</summary>
+        <div class="row advanced">
+          <div class="field">
+            <label for="referer">Referer</label>
+            <input id="referer" name="referer" type="text" value="{{ default_referer }}">
+          </div>
+          <div class="field">
+            <label for="max_depth">Folder depth</label>
+            <select id="max_depth" name="max_depth">
+              <option value="0" selected>0 — this folder only</option>
+              <option value="1">1 — one subfolder level</option>
+              <option value="2">2 — two levels</option>
+              <option value="3">3 — three levels</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="timeout">Timeout (seconds)</label>
+            <input id="timeout" name="timeout" type="number" min="{{ timeout_min }}" max="{{ timeout_max }}"
+                   step="1" value="{{ timeout_default|int }}">
+          </div>
+          <div class="field">
+            <label for="retries">Retries</label>
+            <input id="retries" name="retries" type="number" min="0" max="{{ retries_max }}"
+                   step="1" value="{{ retries_default }}">
+          </div>
+        </div>
+      </details>
+
+      <div class="actions">
+        <button id="submit" class="primary" type="submit">Resolve links</button>
+        <span class="note">Direct links open in a new tab.</span>
+      </div>
+      <div id="error" class="error" role="alert" hidden></div>
+    </form>
+  </section>
+
+  <section id="results" class="card" hidden>
+    <div class="bar">
+      <h2 id="result-title">Results</h2>
+      <div class="actions" style="margin:0">
+        <button id="copy-all" class="ghost tiny" type="button">Copy all URLs</button>
+        <button id="download-json" class="ghost tiny" type="button">Download JSON</button>
+      </div>
+    </div>
+    <div id="truncated-note" class="note" hidden></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Name</th><th>Size</th><th>Modified</th><th>Type</th><th>Direct link</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>Powered by Atomiclab</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var form = document.getElementById("resolve-form");
+  var submit = document.getElementById("submit");
+  var errorBox = document.getElementById("error");
+  var results = document.getElementById("results");
+  var title = document.getElementById("result-title");
+  var rows = document.getElementById("rows");
+  var truncatedNote = document.getElementById("truncated-note");
+  var lastEntries = [];
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+  }
+
+  function clearError() {
+    errorBox.textContent = "";
+    errorBox.hidden = true;
+  }
+
+  function humanSize(bytes) {
+    if (bytes === null || bytes === undefined) return "unknown";
+    var value = Number(bytes);
+    if (!isFinite(value)) return "unknown";
+    var units = ["B", "KiB", "MiB", "GiB", "TiB"];
+    for (var i = 0; i < units.length; i++) {
+      if (value < 1024 || i === units.length - 1) {
+        return units[i] === "B" ? Math.trunc(value) + " B" : value.toFixed(2) + " " + units[i];
+      }
+      value /= 1024;
+    }
+    return value.toFixed(2) + " TiB";
+  }
+
+  function makeCell(text, className) {
+    var td = document.createElement("td");
+    td.textContent = text === null || text === undefined || text === "" ? "—" : String(text);
+    if (className) td.className = className;
+    return td;
+  }
+
+  function actionButton(label, handler) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "ghost tiny";
+    button.textContent = label;
+    button.addEventListener("click", handler);
+    return button;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(area);
+      ok ? resolve() : reject(new Error("Copy failed"));
+    });
+  }
+
+  function flash(button, message) {
+    var original = button.textContent;
+    button.textContent = message;
+    setTimeout(function () { button.textContent = original; }, 1300);
+  }
+
+  function render(entries, truncated) {
+    lastEntries = entries;
+    rows.replaceChildren();
+    if (!entries.length) {
+      var empty = document.createElement("tr");
+      var cell = document.createElement("td");
+      cell.colSpan = 7;
+      cell.className = "empty";
+      cell.textContent = "No files were found in that folder.";
+      empty.appendChild(cell);
+      rows.appendChild(empty);
+    }
+    entries.forEach(function (entry, index) {
+      var tr = document.createElement("tr");
+      tr.appendChild(makeCell(index + 1, "num"));
+
+      var nameCell = makeCell(entry.name, "name");
+      nameCell.title = entry.name;
+      tr.appendChild(nameCell);
+
+      tr.appendChild(makeCell(humanSize(entry.size), "num"));
+      tr.appendChild(makeCell(entry.modified_time, "num"));
+      tr.appendChild(makeCell(entry.mime_type, "num"));
+
+      var linkCell = makeCell("", "link");
+      var anchor = document.createElement("a");
+      anchor.href = entry.url;
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
+      anchor.textContent = entry.url;
+      anchor.title = entry.url;
+      linkCell.appendChild(anchor);
+      tr.appendChild(linkCell);
+
+      var actCell = document.createElement("td");
+      actCell.className = "act";
+      var open = document.createElement("a");
+      open.href = entry.url;
+      open.target = "_blank";
+      open.rel = "noopener noreferrer";
+      open.className = "ghost tiny";
+      open.style.cssText = "padding:5px 10px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--text);display:inline-block";
+      open.textContent = "Open";
+      actCell.appendChild(open);
+
+      var copyButton = actionButton("Copy", function () {
+        copyText(entry.url).then(function () {
+          flash(copyButton, "Copied!");
+        }).catch(function () {
+          flash(copyButton, "Failed");
+        });
+      });
+      actCell.appendChild(copyButton);
+
+      if (entry.view_url && entry.view_url !== entry.url) {
+        var view = document.createElement("a");
+        view.href = entry.view_url;
+        view.target = "_blank";
+        view.rel = "noopener noreferrer";
+        view.className = "ghost tiny";
+        view.style.cssText = "padding:5px 10px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--text);display:inline-block;margin-left:6px";
+        view.textContent = "View";
+        actCell.appendChild(view);
+      }
+      tr.appendChild(actCell);
+      rows.appendChild(tr);
+    });
+
+    title.textContent = entries.length + (entries.length === 1 ? " file found" : " files found");
+    truncatedNote.textContent = truncated ? "Showing the first 2000 results only." : "";
+    truncatedNote.hidden = !truncated;
+    results.hidden = false;
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    clearError();
+    submit.disabled = true;
+    submit.innerHTML = '<span class="spin"></span>Resolving…';
+
+    var body = {
+      url: document.getElementById("url").value.trim(),
+      referer: document.getElementById("referer").value.trim(),
+      max_depth: parseInt(document.getElementById("max_depth").value, 10),
+      timeout: parseFloat(document.getElementById("timeout").value),
+      retries: parseInt(document.getElementById("retries").value, 10)
+    };
+
+    fetch("/api/resolve", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    })
+      .then(function (response) {
+        return response.json().catch(function () {
+          throw new Error("Server returned an invalid response (HTTP " + response.status + ").");
+        });
+      })
+      .then(function (data) {
+        if (!data.ok) {
+          results.hidden = true;
+          showError(data.error || "Could not resolve that link.");
+          return;
+        }
+        render(data.entries || [], !!data.truncated);
+      })
+      .catch(function (err) {
+        results.hidden = true;
+        showError(err.message || "Request failed.");
+      })
+      .finally(function () {
+        submit.disabled = false;
+        submit.textContent = "Resolve links";
+      });
+  });
+
+  document.getElementById("copy-all").addEventListener("click", function (event) {
+    if (!lastEntries.length) return;
+    var text = lastEntries.map(function (entry) { return entry.url; }).join("\n");
+    copyText(text).then(function () {
+      flash(event.currentTarget, "Copied!");
+    }).catch(function () {
+      flash(event.currentTarget, "Failed");
+    });
+  });
+
+  document.getElementById("download-json").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(lastEntries, null, 2)], { type: "application/json" });
+    var href = URL.createObjectURL(blob);
+    var anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.download = "epdexx-direct.json";
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    setTimeout(function () { URL.revokeObjectURL(href); }, 1000);
+  });
+})();
+</script>
+</body>
+</html>
